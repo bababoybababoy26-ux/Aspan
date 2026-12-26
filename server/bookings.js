@@ -69,7 +69,7 @@ export async function cancel(req, res) {
 }
 export async function list(req, res) {
   const rows = await query(
-    `SELECT b.*,f.origin,f.destination,f.day::text,left(f.departure::text,5) as time,a.name,
+    `SELECT b.*,f.origin,f.destination,f.day::text AS day,left(f.departure::text,5) as time,a.name,
 (SELECT string_agg(fullname||' / '||seat,', ' ORDER BY id) FROM passengers WHERE booking=b.id) AS people
 FROM bookings b JOIN flights f ON f.id=b.flight JOIN airlines a ON a.id=f.airline
 WHERE b.owner_id=$1 OR $2 ORDER BY b.id DESC`,
@@ -79,7 +79,7 @@ WHERE b.owner_id=$1 OR $2 ORDER BY b.id DESC`,
 }
 export async function ticket(req, res) {
   const [b] = await query(
-    `SELECT b.*,f.origin,f.destination,f.day::text,f.departure::text FROM bookings b JOIN flights f ON f.id=b.flight WHERE b.id=$1 AND (owner_id=$2 OR $3) AND b.active`,
+    `SELECT b.*,f.origin,f.destination,f.day::text AS day,f.departure::text AS departure FROM bookings b JOIN flights f ON f.id=b.flight WHERE b.id=$1 AND (owner_id=$2 OR $3) AND b.active`,
     [req.params.id, req.user.id, req.user.admin],
   );
   check(b, 404, "Ticket unavailable");

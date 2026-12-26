@@ -198,7 +198,7 @@ async function book(i) {
 async function trips() {
   if (!user) return signin(trips);
   const rows = await api("bookings");
-  main.innerHTML = `<section><h2>${user.admin ? "All bookings" : "My trips"}</h2>${user.admin ? "Active sales · " + money(rows.reduce((n, b) => n + (b.active ? b.total : 0), 0)) : ""}${rows.map((b) => `<article><strong>${b.origin} → ${b.destination}<p>AS${b.id} · ${b.name}</p></strong><b>${b.date} · ${b.time}<p>${b.people}</p></b><b>${money(b.total)}<p>${b.fare}</p></b>${b.active ? `<button class=blue onclick="pdf(${b.id})">PDF ticket</button><button onclick="cancelTrip(${b.id})">Cancel</button>` : "Cancelled"}</article>`).join("") || "<p>No bookings yet.</p>"}<button onclick="home()">← Find flights</button></section>`;
+  main.innerHTML = `<section><h2>${user.admin ? "All bookings" : "My trips"}</h2>${user.admin ? "Active sales · " + money(rows.reduce((n, b) => n + (b.active ? b.total : 0), 0)) : ""}${rows.map((b) => `<article><strong>${b.origin} → ${b.destination}<p>AS${b.id} · ${b.name}</p></strong><b>${b.day} · ${b.time}<p>${b.people}</p></b><b>${money(b.total)}<p>${b.fare}</p></b>${b.active ? `<button class=blue onclick="pdf(${b.id})">PDF ticket</button><button onclick="cancelTrip(${b.id})">Cancel</button>` : "Cancelled"}</article>`).join("") || "<p>No bookings yet.</p>"}<button onclick="home()">← Find flights</button></section>`;
 }
 async function pdf(id) {
   const a = document.createElement("a");
