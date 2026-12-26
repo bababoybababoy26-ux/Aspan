@@ -13,7 +13,7 @@ function notice(text) {
   const el = $("aside");
   (modal.open ? modal : document.body).append(el);
   el.hidden = false;
-  el.textContent = text;
+  el.textContent = tr(text);
   clearTimeout(timer);
   timer = setTimeout(() => (el.hidden = true), 4000);
 }
@@ -48,7 +48,7 @@ async function api(path, method = "GET", data) {
 window.onunhandledrejection = (e) => notice(e.reason.message);
 function nav() {
   $("#account").innerHTML = user
-    ? `<button onclick="sessionStorage.clear();location.reload()">${user.admin ? "Admin · " : ""}Sign out</button>`
+    ? `${user.admin ? '<button onclick="trips(true)">Admin</button>' : ""}<button class=blue onclick="profile()">Profile</button>`
     : '<button class="blue" onclick="signin()">Sign in</button>';
 }
 function popup(title, html) {
@@ -81,8 +81,8 @@ function home() {
     .toISOString()
     .slice(0, 10);
   main.innerHTML = `<div class=hero><section><small>ASPAN &nbsp; / &nbsp; FLIGHTS</small><h1>Where to next?</h1>Find your next flight from Kazakhstan and beyond.</section></div>
-<section class=panel><div class=row><b>✈ &nbsp; One way</b><span>Direct flights</span></div>
-<form id=search>${airport("origin", "ALA")}<button class=swap type=button onclick="swap()">⇄</button>${airport("destination", "NQZ")}<label>Departure<input name=date type=date required min="${options.today}" value="${date}"></label><label>Passengers<select name=count>${[1, 2, 3, 4, 5, 6].map((i) => `<option value=${i}>${i} adult${i > 1 ? "s" : ""}</option>`).join("")}</select></label><button class=blue>Search flights &nbsp; →</button></form></section>
+<section class=panel><div class=row><select id=kind onchange="toggleReturn()"><option value=one>One way</option><option value=round>Round trip</option></select><select id=cabin><option value=Basic>Economy</option><option value=Business>Business</option></select><span>Direct flights</span></div>
+<form id=search>${airport("origin", "ALA")}<button class=swap type=button onclick="swap()">⇄</button>${airport("destination", "NQZ")}<label>Departure<input name=date onchange="toggleReturn()" type=date required min="${options.today}" value="${date}"></label><label id=back hidden>Return<input name=back type=date disabled></label><label>Passengers<select name=count>${[1, 2, 3, 4, 5, 6].map((i) => `<option value=${i}>${i} adult${i > 1 ? "s" : ""}</option>`).join("")}</select></label><button class=blue>Search flights &nbsp; →</button></form></section>
 <section id=results><h2>Popular destinations</h2><div class=cards>${[
     ["IST", "Istanbul", 109000],
     ["DXB", "Dubai", 87900],
@@ -105,10 +105,16 @@ function swap() {
 function quick(code) {
   $("#search").elements.origin.value = "ALA";
   $("#search").elements.destination.value = code;
-  search();
+  $("#search").requestSubmit();
 }
 async function search() {
+  itinerary = [];
+  outbound = null;
   route = values($("#search"));
+  route.cabin = $("#cabin").value;
+  await results();
+}
+async function results() {
   if (route.origin === route.destination)
     return notice("Choose different cities");
   flights = await api(
@@ -119,8 +125,15 @@ async function search() {
       "&date=" +
       route.date,
   );
+  if (outbound)
+    flights = flights.filter(
+      (f) =>
+        Date.parse(f.date + "T" + f.time + "Z") >
+        Date.parse(outbound.date + "T" + outbound.time + "Z") +
+          outbound.minutes * 60000,
+    );
   $("#results").innerHTML =
-    `<div class=row><h2>${route.origin} → ${route.destination} · ${route.date}</h2>${user?.admin ? '<button onclick="edit()">+ Add flight</button>' : ""}<select id=sort onchange="render()"><option>Lowest price</option><option>Earliest</option><option>Shortest</option></select></div><div id=list></div>`;
+    `${outbound ? '<button onclick="search()">← Change outbound</button> <b>' + tr("Return") + "</b>" : ""}<div class=row><h2>${route.origin} → ${route.destination} · ${route.date}</h2>${user?.admin ? '<button onclick="edit()">+ Add flight</button>' : ""}<select id=sort onchange="render()"><option>Lowest price</option><option>Earliest</option><option>Shortest</option></select></div><div id=list></div>`;
   render();
   $("#results").scrollIntoView({ behavior: "smooth" });
 }
@@ -133,72 +146,16 @@ function render() {
         const arrival = new Date(
           Date.parse(f.date + "T" + f.time + "Z") + 60000 * f.minutes,
         ).toISOString();
-        return `<article><b>${f.name}<p>AS ${f.id}</p></b><strong>${f.time}<p>${f.origin}</p></strong><center>${Math.floor(f.minutes / 60)}h ${f.minutes % 60}m<br>─── ✈ ───</center><strong>${arrival.slice(11, 16)}${arrival.startsWith(f.date) ? "" : " +1"}<p>${f.destination}</p></strong><b>${money(f.price)}<p>${f.free} seats left</p></b><button class=blue onclick="book(${i})" ${f.free < route.count ? "disabled" : ""}>Select</button>${user?.admin ? `<button onclick="edit(${i})">Edit</button><button onclick="removeFlight(${i})">Delete</button>` : ""}</article>`;
+        return `<article><b><img width="118" height="47" alt="${f.name}" src="${["", "KC", "FS", "DV"][f.airline]}.png"><p>AS ${f.id}</p></b><strong>${f.time}<p>${f.origin}</p></strong><center>${Math.floor(f.minutes / 60)}h ${f.minutes % 60}m<br>─── ✈ ───</center><strong>${arrival.slice(11, 16)}${arrival.startsWith(f.date) ? "" : " +1"}<p>${f.destination}</p></strong><b>${money(f.price + options.fares[route.cabin])}<p>${f.free} seats left</p></b><button class=blue onclick="book(${i})" ${f.free < route.count ? "disabled" : ""}>Select</button>${user?.admin ? `<button onclick="edit(${i})">Edit</button><button onclick="removeFlight(${i})">Delete</button>` : ""}</article>`;
       })
       .join("") ||
     "<p>No available flights. Try another date within the next 90 days.</p>";
 }
-async function book(i) {
-  if (!user) return signin(() => book(i));
-  const f = flights[i],
-    taken = await api("flights/" + f.id + "/seats");
-  chosen = [];
-  popup(
-    f.origin + " → " + f.destination,
-    `<p>${f.date} · ${f.time} UTC · ${f.name}</p><form><select name=fare><option value=Basic>Basic · cabin bag</option><option value=Standard>Standard · 23 kg (+8,000 ₸)</option><option value=Premium>Premium · 32 kg (+21,000 ₸)</option></select><b>Select ${route.count} seat(s)</b><div class=seats>${Array.from(
-      { length: 60 },
-      (_, j) => {
-        const seat = 1 + Math.floor(j / 6) + "ABCDEF"[j % 6];
-        return `<button type=button ${taken.includes(seat) ? "disabled" : ""}>${seat}</button>`;
-      },
-    ).join(
-      "",
-    )}</div><p>Gold · extra legroom +4,000 ₸ &nbsp; Gray · taken</p>${Array.from({ length: +route.count }, (_, j) => `<label>Passenger ${j + 1} <em></em><input required name=p${j} placeholder="First Last · use fictional names" maxlength=50 pattern="[A-Za-z ]+ [A-Za-z ]+"></label>`).join("")}<button class=blue id=pay></button></form>`,
-  );
-  const form = $("dialog form");
-  function update() {
-    form
-      .querySelectorAll("em")
-      .forEach((el, j) => (el.textContent = chosen[j] || ""));
-    const total =
-      (f.price + options.fares[form.fare.value]) * route.count +
-      chosen.filter((s) => parseInt(s) <= 2).length * 4000;
-    $("#pay").textContent = "Simulate payment · " + money(total);
-    $("#pay").disabled = chosen.length != route.count;
-    return total;
-  }
-  form.onchange = update;
-  update();
-  form.querySelectorAll(".seats button").forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        const s = btn.textContent;
-        if (chosen.includes(s)) chosen = chosen.filter((x) => x !== s);
-        else if (chosen.length < route.count) chosen.push(s);
-        btn.classList.toggle("selected", chosen.includes(s));
-        update();
-      }),
-  );
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    await api("bookings", "POST", {
-      flight: f.id,
-      passengers: chosen.map((seat, j) => ({
-        seat,
-        fullname: form.elements["p" + j].value.trim(),
-      })),
-      fare: form.fare.value,
-      total: update(),
-    });
-    modal.close();
-    await trips();
-    notice("Demo payment successful");
-  };
-}
-async function trips() {
+async function trips(all = false) {
   if (!user) return signin(trips);
-  const rows = await api("bookings");
-  main.innerHTML = `<section><h2>${user.admin ? "All bookings" : "My trips"}</h2>${user.admin ? "Active sales · " + money(rows.reduce((n, b) => n + (b.active ? b.total : 0), 0)) : ""}${rows.map((b) => `<article><strong>${b.origin} → ${b.destination}<p>AS${b.id} · ${b.name}</p></strong><b>${b.day} · ${b.time}<p>${b.people}</p></b><b>${money(b.total)}<p>${b.fare}</p></b>${b.active ? `<button class=blue onclick="pdf(${b.id})">PDF ticket</button><button onclick="cancelTrip(${b.id})">Cancel</button>` : "Cancelled"}</article>`).join("") || "<p>No bookings yet.</p>"}<button onclick="home()">← Find flights</button></section>`;
+  adminView = all && user.admin;
+  const rows = await api(adminView ? "bookings?all=1" : "bookings");
+  main.innerHTML = `<section><h2>${adminView ? "All bookings" : "My trips"}</h2>${adminView ? dashboard(rows) : ""}${rows.map((b) => `<article><strong>${b.origin} → ${b.destination}<p>AS${b.id} · ${b.name}</p></strong><b>${b.day} · ${b.time}<p>${b.people}</p></b><b>${money(b.total)}<p>${b.fare}</p></b>${b.active ? `<button class=blue onclick="pdf(${b.id})">PDF ticket</button><button onclick="cancelTrip(${b.id})">Cancel</button>` : "Cancelled"}</article>`).join("") || "<p>No bookings yet.</p>"}<button onclick="home()">← Find flights</button></section>`;
 }
 async function pdf(id) {
   const a = document.createElement("a");
@@ -208,13 +165,13 @@ async function pdf(id) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 async function cancelTrip(id) {
-  if (confirm("Cancel this booking?")) {
+  if (confirm(tr("Cancel this booking?"))) {
     await api("bookings/" + id, "DELETE");
-    trips();
+    trips(adminView);
   }
 }
 async function removeFlight(i) {
-  if (confirm("Delete this flight?")) {
+  if (confirm(tr("Delete this flight?"))) {
     await api("flights/" + flights[i].id, "DELETE");
     search();
   }

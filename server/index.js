@@ -7,7 +7,7 @@ app.use(express.static("client"), express.json());
 const api = express.Router();
 app.use("/api", api);
 api.post(["/register", "/login"], login);
-api.route("/profile").get(auth,profile).put(auth,profile);
+api.route("/profile").get(auth, profile).put(auth, profile);
 api.get("/options", async (req, res) =>
   res.json({
     demo,

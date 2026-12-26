@@ -12,7 +12,12 @@
           <path fill="#145cf7" d="M0 27 38 2 25 34 17 24 30 11 13 22Z" /></svg
         >Aspan</a
       ><button onclick="home()">Flights</button
-      ><button onclick="trips()">My trips</button><span>KZT ₸</span>
+      ><button onclick="trips()">My trips</button
+      ><select id="lang" aria-label="Language">
+        <option>EN</option>
+        <option>RU</option>
+        <option>KZ</option>
+      </select>
       <div id="account"></div>
     </nav>
   </header>
@@ -20,8 +25,14 @@
   <dialog></dialog>
   <aside hidden></aside>
   <footer>
-    Aspan &nbsp; / &nbsp; Student demo · Fictional flights and payments · All
-    times UTC
+    <div>
+      <b>Aspan</b><button onclick="home()">Flights</button
+      ><button onclick="trips()">My trips</button
+      ><button onclick="help()">Help</button>
+    </div>
+    <p>Student demo · Fictional flights and payments · All times UTC</p>
   </footer>
+  <script src="lang.js"></script>
+  <script src="checkout.js"></script>
   <script src="app.js"></script>
 </html>

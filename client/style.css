@@ -324,3 +324,151 @@ aside,
     padding: 4px;
   }
 }
+#lang,
+#kind,
+#cabin {
+  width: auto;
+  margin: 0;
+  background: #f1f6ff;
+  border: none;
+  padding: 9px;
+  color: #1555d7;
+}
+#lang {
+  margin-left: auto;
+}
+#account {
+  display: flex;
+  align-items: center;
+}
+footer {
+  border-top: 1px solid #dee6f0;
+  margin-top: 50px;
+  padding: 25px 0;
+}
+footer button {
+  background: transparent;
+}
+footer b {
+  font-size: 22px;
+  margin-right: 16px;
+  color: #135beb;
+}
+
+.plane {
+  width: 85%;
+  margin: 10px auto;
+  text-align: center;
+  padding: 28px 12px 12px;
+  border: 4px solid #dee7f4;
+  background: #f7faff;
+  border-radius: 48% 48% 16% 16% / 24% 24% 8% 8%;
+}
+.plane .seats {
+  margin-top: 20px;
+}
+.plane small {
+  color: #647c99;
+}
+.plane button {
+  padding: 5px 1px;
+}
+.plane button:nth-child(6n + 3) {
+  margin-right: 14px;
+}
+#next {
+  width: 100%;
+  margin-top: 10px;
+}
+.card {
+  padding: 22px;
+  border-radius: 18px;
+  color: white;
+  background: linear-gradient(120deg, #102654, #2163e7);
+  line-height: 2;
+}
+.card strong {
+  font-size: 22px;
+}
+.profile,
+.stats > div {
+  background: white;
+  border-radius: 20px;
+  padding: 26px;
+}
+.profile {
+  max-width: 490px;
+  margin: 48px auto;
+}
+.profile h2 {
+  margin-top: 0;
+}
+.profile form {
+  display: grid;
+  gap: 20px;
+  margin: 24px 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.stats strong {
+  font-size: 26px;
+}
+@media (max-width: 1120px) {
+  #search {
+    flex-wrap: wrap;
+  }
+  #search label {
+    flex: 1 1 32%;
+  }
+  #search .blue {
+    flex: auto;
+  }
+}
+@media (max-width: 750px) {
+  nav {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px 0;
+  }
+  #lang {
+    margin: 0;
+    padding: 6px;
+  }
+  .stats {
+    grid-template-columns: 1fr;
+  }
+  .row {
+    gap: 6px;
+  }
+  #kind,
+  #cabin {
+    font-size: 13px;
+  }
+  .plane {
+    width: 100%;
+  }
+  .hero {
+    padding-top: 35px;
+  }
+  .hero h1 {
+    font-size: 38px;
+  }
+  #search label {
+    flex: 1 1 38%;
+  }
+  .plane button {
+    min-width: 24px;
+  }
+  #search .blue {
+    flex-basis: 100%;
+  }
+  article {
+    padding: 15px;
+  }
+}
+[hidden] {
+  display: none !important;
+}

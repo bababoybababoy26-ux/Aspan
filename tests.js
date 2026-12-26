@@ -99,3 +99,44 @@ assert(
 console.log(
   "PASS: access, validations, CRUD, simultaneous booking and release",
 );
+const next = new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
+const back = (
+  await request(
+    "GET",
+    "flights?from=NQZ&to=ALA&date=" + next,
+    undefined,
+    null,
+    200,
+  )
+)[0];
+function part(f, seat) {
+  return {
+    flight: f.id,
+    passengers: [{ seat, fullname: "Demo Person" }],
+    fare: "Business",
+    total: f.price + 45000,
+  };
+}
+const occupied = await request(
+  "POST",
+  "bookings",
+  part(back, "9D"),
+  token,
+  201,
+);
+const legs = [part(flight, "9E"), part(back, "9D")];
+await request("POST", "bookings", { legs }, token, 409);
+const free = await request(
+  "GET",
+  "flights/" + flight.id + "/seats",
+  undefined,
+  null,
+  200,
+);
+assert(!Object.values(free).includes("9E"));
+await request("DELETE", "bookings/" + occupied.id, undefined, token, 204);
+const purchase = await request("POST", "bookings", { legs }, token, 201);
+assert.equal(purchase.tickets.length, 2);
+for (const b of purchase.tickets)
+  await request("DELETE", "bookings/" + b.id, undefined, token, 204);
+console.log("PASS: round trip, rollback and independent cancellations");
