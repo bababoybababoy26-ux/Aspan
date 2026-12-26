@@ -1,12 +1,13 @@
 import express from "express";
 import { query, demo } from "./db/index.js";
-import { auth, admin, login, check } from "./auth.js";
+import { auth, admin, login, check, profile } from "./auth.js";
 import { purchase, cancel, list, ticket, fares } from "./bookings.js";
 const app = express();
 app.use(express.static("client"), express.json());
 const api = express.Router();
 app.use("/api", api);
 api.post(["/register", "/login"], login);
+api.route("/profile").get(auth,profile).put(auth,profile);
 api.get("/options", async (req, res) =>
   res.json({
     demo,

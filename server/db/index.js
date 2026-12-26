@@ -8,8 +8,8 @@ export const secret = demo ? randomUUID() : process.env.JWT_SECRET;
 if (!demo && (!process.env.DATABASE_URL || !secret || secret.length < 32))
   throw Error("Configure DATABASE_URL and JWT_SECRET (32+ characters)");
 const pool = demo
-  ? new (await import("@electric-sql/pglite")).PGlite()
-  : new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  ? new (await import("@electric-sql/pglite")).PGlite(process.argv.includes("--memory") ? undefined : "./.local")
+  : new pg.Pool({ connectionString: process.env.DATABASE_URL, options:"-c timezone=UTC" });
 export async function query(sql, params = []) {
   return (await pool.query(sql, params)).rows;
 }

@@ -45,3 +45,19 @@ export async function login(req, res) {
     .status(register ? 201 : 200)
     .json({ ...user, token: jwt.sign(user, secret, { expiresIn: "3h" }) });
 }
+export async function profile(req,res){
+if(req.method==='PUT'){
+const {name,current,password}=req.body
+check(typeof name==='string'&&name.length<=60)
+let hash=null
+if(password){
+check(typeof password==='string'&&password.length>=8&&Buffer.byteLength(password)<=72&&typeof current==='string')
+const [u]=await query('SELECT hash FROM users WHERE id=$1',[req.user.id])
+check(await bcrypt.compare(current,u.hash),400,'Incorrect password')
+hash=await bcrypt.hash(password,10)
+}
+await query('UPDATE users SET display_name=$1,hash=COALESCE($2,hash) WHERE id=$3',[name.trim(),hash,req.user.id])
+}
+const [u]=await query('SELECT display_name AS name,email,admin FROM users WHERE id=$1',[req.user.id])
+res.json(u)
+}

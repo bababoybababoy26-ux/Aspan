@@ -16,3 +16,4 @@ CREATE TABLE IF NOT EXISTS passengers(
 CREATE TABLE IF NOT EXISTS seats(
  flight int REFERENCES flights, seat text NOT NULL, booking int NOT NULL REFERENCES bookings,
  PRIMARY KEY(flight,seat));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT '';
