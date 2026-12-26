@@ -1,0 +1,326 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f8fc;
+  color: #102440;
+  font:
+    16px Arial,
+    sans-serif;
+}
+section,
+nav,
+footer {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header,
+article,
+.panel {
+  background: white;
+}
+nav,
+.brand,
+.row,
+article,
+#search {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+nav {
+  height: 76px;
+}
+.brand {
+  gap: 5px;
+  text-decoration: none;
+  color: #102440;
+  font: bold 29px Arial;
+  letter-spacing: -1.5px;
+  margin-right: 26px;
+}
+nav span,
+#sort {
+  margin-left: auto;
+}
+nav span,
+p,
+footer,
+center {
+  color: #607491;
+  font-size: 14px;
+}
+button,
+input,
+select {
+  background: white;
+  border: 0;
+  border-radius: 12px;
+  color: inherit;
+  font: 600 15px Arial;
+  padding: 13px;
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.93);
+}
+.blue,
+.selected {
+  background: #115cf4 !important;
+  color: white;
+  padding: 15px 22px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.hero {
+  background:
+    linear-gradient(90deg, #082d5bc9, transparent 87%),
+    url(sky.jpg) center 52% / cover;
+  color: white;
+  height: 365px;
+  padding-top: 72px;
+  font-size: 19px;
+}
+small {
+  font: bold 12px Arial;
+  letter-spacing: 2px;
+}
+h1 {
+  font-size: clamp(42px, 6vw, 76px);
+  letter-spacing: -3px;
+  margin: 14px 0;
+}
+.panel,
+article {
+  border-radius: 22px;
+  box-shadow: 0 7px 28px #20396b10;
+  padding: 28px;
+}
+.panel {
+  margin-top: -86px;
+}
+.row b {
+  color: #175fee;
+}
+.row span {
+  font-size: 14px;
+  color: #687892;
+}
+#search {
+  gap: 10px;
+  margin-top: 24px;
+}
+label {
+  display: block;
+  color: #63718a;
+  font-size: 13px;
+  flex: 1;
+}
+input,
+select {
+  display: block;
+  width: 100%;
+  border: 1px solid #dbe3ef;
+  color: #102440;
+  margin-top: 5px;
+}
+#search label {
+  border: 1px solid #dae2ee;
+  border-radius: 13px;
+  padding: 12px 15px;
+  min-width: 0;
+}
+#search input,
+#search select {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  height: 23px;
+  font-size: 16px;
+}
+#search .blue {
+  height: 71px;
+}
+.swap {
+  padding: 6px;
+  background: #edf4ff;
+  color: #155cf2;
+  font-size: 22px;
+}
+h2 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin: 42px 0 20px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.cards button {
+  text-align: left;
+  height: 236px;
+  background-size: cover;
+  background-position: center;
+  color: white;
+  padding: 23px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  border-radius: 20px;
+}
+.cards small,
+i {
+  position: absolute;
+  top: 20px;
+  background: #15274380;
+  padding: 8px 12px;
+  border-radius: 30px;
+}
+.cards strong {
+  font-size: 29px;
+  margin-bottom: 6px;
+}
+i {
+  right: 22px;
+  bottom: 22px;
+  top: auto;
+  font: 22px Arial;
+  border: 1px solid #ffffff99;
+}
+footer {
+  padding: 48px 0;
+}
+article {
+  justify-content: space-between;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+article strong {
+  font-size: 22px;
+}
+p {
+  font-weight: 400;
+  margin: 6px 0;
+}
+#sort {
+  width: auto;
+}
+dialog {
+  width: min(465px, 96%);
+  border: 0;
+  border-radius: 22px;
+  color: inherit;
+  padding: 26px;
+}
+dialog::backdrop {
+  background: #0d234e88;
+}
+dialog form {
+  display: grid;
+  gap: 14px;
+}
+dialog h2 {
+  margin-top: 8px;
+}
+.close {
+  float: right;
+  font-size: 23px;
+  padding: 6px;
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.seats button {
+  padding: 6px;
+  background: #def0ff;
+  border-radius: 6px;
+}
+.seats button:nth-child(-n + 12) {
+  background: #ffe5ad;
+}
+.seats button:nth-child(6n + 3) {
+  margin-right: 16px;
+}
+.seats button:disabled {
+  background: #aaa;
+}
+aside,
+.busy:after {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102440;
+  color: white;
+  padding: 15px;
+  border-radius: 14px;
+}
+.busy:after {
+  content: "Loading…";
+}
+@media (max-width: 920px) {
+  #search,
+  .row {
+    flex-wrap: wrap;
+  }
+  #search label {
+    flex: 1 1 36%;
+  }
+  #search .blue {
+    width: 100%;
+    height: auto;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  nav button,
+  nav .blue {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .brand {
+    font-size: 21px;
+    margin: 0;
+  }
+  .brand svg {
+    width: 24px;
+  }
+  nav span {
+    display: none;
+  }
+  .panel {
+    padding: 15px;
+  }
+  .hero {
+    height: 330px;
+    padding-top: 50px;
+  }
+  #search select,
+  #search input {
+    font-size: 13px;
+  }
+  #search label {
+    padding: 10px 5px;
+  }
+  .swap {
+    padding: 3px;
+  }
+  .row h2 {
+    font-size: 20px;
+  }
+  .seats button {
+    font-size: 12px;
+    padding: 4px;
+  }
+}
